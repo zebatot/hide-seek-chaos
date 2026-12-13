@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>HIDE & SEEK: CHAOS 1.4 — Mobile Web Build</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>HIDE & SEEK: CHAOS 1.5 — Textured Factory</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171d20;font-family:system-ui,Arial;touch-action:none}canvas{display:block}#hud{position:fixed;top:10px;left:10px;color:#fff;text-shadow:0 2px 5px #000;font-weight:800;font-size:13px;z-index:5;line-height:1.45}#tip{position:fixed;top:10px;left:50%;transform:translateX(-50%);padding:7px 11px;border-radius:12px;background:#10202bd9;color:#fff;font-size:11px;z-index:5;text-align:center;max-width:70vw}#controls{position:fixed;inset:0;pointer-events:none;z-index:6}.stick{position:absolute;left:20px;bottom:22px;width:126px;height:126px;border-radius:50%;background:#102b3c66;border:2px solid #ffffff88;pointer-events:auto}.knob{position:absolute;width:52px;height:52px;left:35px;top:35px;border-radius:50%;background:#ffffffb8;border:2px solid white}.btn{position:absolute;right:18px;bottom:24px;width:68px;height:68px;border-radius:50%;border:2px solid #fff;background:#17384ddd;color:white;font-weight:900;font-size:11px;pointer-events:auto}.btn.jump{bottom:105px;right:25px}.btn.run{right:98px;bottom:35px;width:58px;height:58px}.btn.crouch{right:18px;bottom:185px;width:88px;height:58px;border-radius:17px;background:#6652aadd}.btn.active{background:#21834ddd}.btn.action{right:98px;bottom:110px;width:58px;height:58px}.btn.use{display:none}#msg{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);color:white;background:#102b3ccc;padding:8px 14px;border-radius:12px;font-size:12px;z-index:8;display:none;text-align:center;max-width:85vw}#loading{position:fixed;inset:0;display:grid;place-items:center;background:#171d20;color:#fff;z-index:20;font-weight:800;text-align:center;padding:24px}#loading small{display:block;font-weight:400;opacity:.8;margin-top:8px}
 </style></head><body>
-<div id="loading">HIDE & SEEK: CHAOS 1.4<small>Загружаем фабрику и второй уровень…</small></div>
-<div id="hud">HIDE & SEEK: CHAOS <span style="color:#ffd36b">v1.4</span><br><span id="status">Фабрика · Монеты: 0 · Видим</span></div><div id="tip">Слева — движение · справа — камера · ПРЫЖОК — запрыгивать на объекты · ПРИСЕСТЬ — тихо идти</div><div id="controls"><div class="stick" id="stick"><div class="knob" id="knob"></div></div><button class="btn jump" id="jump">ПРЫЖОК</button><button class="btn run" id="run">БЕГ</button><button class="btn crouch" id="crouch">ПРИСЕСТЬ</button><button class="btn action" id="use">E<br><span style="font-size:9px">ДЕЙСТВИЕ</span></button></div><div id="msg"></div>
+<div id="loading">HIDE & SEEK: CHAOS 1.5<small>Загружаем фабрику и второй уровень…</small></div>
+<div id="hud">HIDE & SEEK: CHAOS <span style="color:#ffd36b">v1.5</span><br><span id="status">Фабрика · Монеты: 0 · Видим</span></div><div id="tip">Слева — движение · справа — камера · ПРЫЖОК — запрыгивать на объекты · ПРИСЕСТЬ — тихо идти</div><div id="controls"><div class="stick" id="stick"><div class="knob" id="knob"></div></div><button class="btn jump" id="jump">ПРЫЖОК</button><button class="btn run" id="run">БЕГ</button><button class="btn crouch" id="crouch">ПРИСЕСТЬ</button><button class="btn action" id="use">E<br><span style="font-size:9px">ДЕЙСТВИЕ</span></button></div><div id="msg"></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script>
 addEventListener('error',e=>{const l=document.getElementById('loading');l.style.display='grid';l.textContent='Ошибка запуска: '+e.message});addEventListener('unhandledrejection',e=>{const l=document.getElementById('loading');l.style.display='grid';l.textContent='Не удалось загрузить 3D-библиотеку. Открой игру через Chrome и проверь интернет.'});
@@ -24,8 +24,15 @@ function makeTexture(base,kind='concrete',seed=1){const c=document.createElement
  for(let i=0;i<10000;i++){let v=rnd();g.fillStyle=v>.5?`rgba(230,220,200,${rnd()*.10})`:`rgba(5,8,8,${rnd()*.13})`;let x=rnd()*512,y=rnd()*512,z=.4+rnd()*2;g.fillRect(x,y,z,z)}
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
 const tex={concrete:makeTexture('#696d69','concrete',4),brick:makeTexture('#704a3b','brick',9),rust:makeTexture('#53605c','metal',12),wood:makeTexture('#755239','wood',19),floor:makeTexture('#555a57','concrete',33)};tex.concrete.repeat.set(5,3);tex.brick.repeat.set(5,3);tex.rust.repeat.set(4,4);tex.wood.repeat.set(3,3);tex.floor.repeat.set(12,12);
-function material(color,texture=null,rough=.86,metal=0){return new THREE.MeshStandardMaterial({color,map:texture,roughness:rough,metalness:metal})}
-const mats={floor:material(0xffffff,tex.floor),wall:material(0xffffff,tex.concrete),brick:material(0xffffff,tex.brick),metal:material(0xffffff,tex.rust,.58,.55),wood:material(0xffffff,tex.wood),dark:material(0x242b2b),yellow:material(0xd0a33b),glass:new THREE.MeshStandardMaterial({color:0x9abdc0,roughness:.22,metalness:.15,transparent:true,opacity:.48})};
+// Fine wear layer shared by every material without a dedicated surface map.
+const detailCanvas=document.createElement('canvas');detailCanvas.width=detailCanvas.height=512;
+const detailCtx=detailCanvas.getContext('2d');detailCtx.fillStyle='#eeeeea';detailCtx.fillRect(0,0,512,512);
+let detailSeed=781;const detailRnd=()=>{detailSeed=(detailSeed*1664525+1013904223)>>>0;return detailSeed/4294967296};
+for(let i=0;i<19000;i++){const v=190+Math.floor(detailRnd()*66);detailCtx.fillStyle=`rgba(${v},${v},${v},${.12+detailRnd()*.32})`;const x=detailRnd()*512,y=detailRnd()*512,z=.5+detailRnd()*2.8;detailCtx.fillRect(x,y,z,z)}
+for(let i=0;i<150;i++){detailCtx.strokeStyle=`rgba(70,65,58,${.06+detailRnd()*.16})`;detailCtx.lineWidth=.4+detailRnd()*1.5;detailCtx.beginPath();const x=detailRnd()*512,y=detailRnd()*512;detailCtx.moveTo(x,y);detailCtx.lineTo(x+4+detailRnd()*34,y+(detailRnd()-.5)*5);detailCtx.stroke()}
+const detailTexture=new THREE.CanvasTexture(detailCanvas);detailTexture.wrapS=detailTexture.wrapT=THREE.RepeatWrapping;detailTexture.colorSpace=THREE.SRGBColorSpace;detailTexture.anisotropy=4;detailTexture.repeat.set(2,2);
+function material(color,texture=null,rough=.86,metal=0){return new THREE.MeshStandardMaterial({color,map:texture||detailTexture,roughness:rough,metalness:metal})}
+const mats={floor:material(0xffffff,tex.floor),wall:material(0xffffff,tex.concrete),brick:material(0xffffff,tex.brick),metal:material(0xffffff,tex.rust,.58,.55),wood:material(0xffffff,tex.wood),dark:material(0x242b2b,detailTexture),yellow:material(0xd0a33b,detailTexture),glass:new THREE.MeshStandardMaterial({color:0x9abdc0,map:detailTexture,roughness:.22,metalness:.15,transparent:true,opacity:.48})};
 const obstacles=[];const platforms=[];const sceneProps=[];
 function mesh(geo,mat,x,y,z,{cast=true,receive=true,parent=scene}={}){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=receive;parent.add(m);return m}
 function collider(x,z,w,d,h,kind='solid',top=true){obstacles.push({x,z,w,d,h,kind,top})}
@@ -62,9 +69,9 @@ shelf(-13,-14,3.2);shelf(13,-14,3.2);shelf(-13,14,3.2);shelf(13,14,3.2);
 crate(-5,-16,1.6,1.2,1.4);crate(-2,-16,1.5,1.1,1.3);crate(5,-16,1.5,1.4,1.5);crate(8,-16,1.6,1.2,1.4);
 locker(-17,-5);locker(-17,-2);locker(17,4);locker(17,7);locker(-4,17);locker(-1,17);
 barrel(-10,-5);barrel(-9,-3);barrel(10,2);barrel(11,4);barrel(3,12);barrel(-3,4);
-machine(-12,0,2.8,1.8);machine(12,0,2.8,1.8);machine(-5,5,2.6,1.7);machine(5,-5,2.6,1.7);
-conveyor(-1,-12,5);conveyor(1,9,5);workbench(-10,9);workbench(10,-10);
-crate(-7,1,1.5,1.2,1.3);crate(-5,1,1.3,1.0,1.2);crate(7,11,1.5,1.25,1.3);crate(9,11,1.3,1.0,1.2);
+machine(-13,0,2.8,1.8);machine(-9.5,0,2.6,1.7);machine(13,0,2.8,1.8);machine(9.5,0,2.6,1.7);
+conveyor(-1,-12,5);conveyor(1,-12,5);workbench(-13,4);workbench(13,4);
+crate(-7,8,1.5,1.2,1.3);crate(-5.2,8,1.3,1.0,1.2);crate(7,8,1.5,1.25,1.3);crate(8.8,8,1.3,1.0,1.2);
 // Catwalk platform and stair steps: jumpable surfaces with actual top-height collision.
 const platformMat=material(0x586365,tex.rust,.58,.55);const plat=mesh(new THREE.BoxGeometry(8,.28,3.2),platformMat,0,1.85,-2);collider(0,-2,8,3.2,2.0,'platform');
 for(let i=0;i<6;i++){let h=.32+i*.28;const st=mesh(new THREE.BoxGeometry(.78,h,.78),platformMat,-5+i*.82,h/2,-2.5,{parent:scene});collider(-5+i*.82,-2.5,.78,.78,h,'step')}
@@ -107,7 +114,7 @@ function capsule(parent,x,y,z,r,len,mat){const o=mesh(new THREE.CapsuleGeometry(
 ball(torsoGroup,0,1.35,0,.39,.5,.27,shirt);ball(torsoGroup,0,2.05,0,.31,.34,.29,skin);ball(torsoGroup,0,2.3,0,.34,.1,.32,cap);mesh(new THREE.BoxGeometry(.42,.055,.2),cap,0,2.24,-.25,{parent:torsoGroup});ball(torsoGroup,-.115,2.08,-.255,.035,.045,.025,hair);ball(torsoGroup,.115,2.08,-.255,.035,.045,.025,hair);
 const arms=[],legs=[];for(let side of [-1,1]){const a=new THREE.Group();a.position.set(side*.4,1.65,0);torsoGroup.add(a);capsule(a,0,-.28,0,.12,.48,shirt);arms.push(a);const l=new THREE.Group();l.position.set(side*.17,.78,0);player.add(l);capsule(l,0,-.26,0,.145,.42,pants);mesh(new RoundedBoxGeometry(.29,.15,.4,3,.035),shoe,0,-.59,-.09,{parent:l});legs.push(l)}
 mesh(new THREE.BoxGeometry(.42,.52,.2),material(0x96532f),0,1.45,.29,{parent:torsoGroup});
-let pos=new THREE.Vector3(2,0,14),velY=0,onGround=true,yaw=0,camYaw=0,camPitch=.22,dist=7,move={x:0,y:0},running=false,crouching=false,coins=0,walkT=0;player.position.copy(pos);
+player.scale.setScalar(.82);\nlet pos=new THREE.Vector3(2,0,14),velY=0,onGround=true,yaw=0,camYaw=0,camPitch=.22,dist=6,move={x:0,y:0},running=false,crouching=false,coins=0,walkT=0;player.position.copy(pos);
 const status=document.getElementById('status'),msg=document.getElementById('msg');let msgTimer;function say(t){msg.textContent=t;msg.style.display='block';clearTimeout(msgTimer);msgTimer=setTimeout(()=>msg.style.display='none',1900)}
 const playerRadius=.34,playerHeight=2.2;
 function rectOverlap(x,z,o,pad=playerRadius){return x>o.x-o.w/2-pad&&x<o.x+o.w/2+pad&&z>o.z-o.d/2-pad&&z<o.z+o.d/2+pad}
